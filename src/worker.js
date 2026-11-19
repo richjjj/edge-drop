@@ -219,18 +219,29 @@ async function uploadFile(request, env) {
   return json({ ok: true, item });
 }
 
+// 允许在浏览器里直接打开的类型。其余类型（尤其 HTML / SVG / XML 这类能带脚本的）一律按附件下载，
+// 否则上传的文件会在本站域名下运行脚本，借登录态调用 /api 读取或分享全部条目。
+// 注：<img> 不受 Content-Disposition 影响，SVG 在列表里照常显示缩略图
+const INLINE_TYPES =
+  /^(image\/(png|jpeg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)|application\/pdf|text\/plain|audio\/[\w.+-]+|video\/[\w.+-]+)$/;
+
 // 读取 file:<id> 并按浏览器可直接使用的方式返回；登录访问与分享访问共用
 async function fileResponse(env, key, url) {
   const { value, metadata } = await env.DROP.getWithMetadata(key, 'arrayBuffer');
   if (value === null) return json({ error: '文件不存在' }, 404);
   const md = metadata || {};
-  const disposition = url.searchParams.get('dl') === '1' ? 'attachment' : 'inline';
+  const type = md.type || 'application/octet-stream';
+  const baseType = type.split(';')[0].trim().toLowerCase();
+  const inline = url.searchParams.get('dl') !== '1' && INLINE_TYPES.test(baseType);
   const headers = new Headers({
-    'Content-Type': md.type || 'application/octet-stream',
-    'Content-Disposition': `${disposition}; filename*=UTF-8''${encodeURIComponent(md.name || 'file')}`,
+    'Content-Type': type,
+    'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(md.name || 'file')}`,
     'Cache-Control': 'private, max-age=86400',
     'X-Content-Type-Options': 'nosniff',
   });
+  // 纵深防御：即使类型判断有疏漏，文档也处在禁止脚本的沙箱里。
+  // PDF 例外：Chrome 的内置 PDF 阅读器在 sandbox 下无法加载
+  if (baseType !== 'application/pdf') headers.set('Content-Security-Policy', 'sandbox');
   return new Response(value, { headers });
 }
 

@@ -15,14 +15,19 @@
 
 /* 字体栈（全局） */
 :root {
+  /* 中文衬线只用质量好的宋体（macOS 宋体、Office 自带华文宋体、思源/Noto 宋体）。
+     Windows 默认只有 SimSun，正文字号下发虚，宁可回落到微软雅黑 */
   --font-serif: ui-serif, "New York", Georgia, "Songti SC", "STSong",
-    "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    "Noto Serif CJK SC", "Source Han Serif SC", "Microsoft YaHei", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
     "Courier New", monospace;
   --font-display: var(--font-serif); /* 各皮肤可覆盖 */
   --font-body: var(--font-serif);
+  /* 「旁白」文字（副标题、统计、占位、空状态、提示）：纸面用衬线斜体，其余主题用无衬线正体 */
+  --font-aside: var(--font-serif);
+  --aside-style: italic;
 }
 
 /* —— 纸面（默认，浅色基准 + 结构基线） —— */
@@ -32,12 +37,14 @@
   --bg: #f5f3ee;
   --panel: #f5f3ee;
   --text: #1d1a15;
-  --muted: #a29a8d;
+  --muted: #736b5f; /* 小号元信息也要 ≥ 4.5:1 对比度 */
   --border: #e4e0d6;
   --border-strong: #cfc8b8;
   --accent: #d24a1e;
   --accent-hover: #b23a13;
   --accent-soft: rgba(210, 74, 30, 0.09);
+  /* 小号强调文字（标签、徽标、文字按钮）专用，保证 ≥ 4.5:1；大字和装饰仍用 --accent */
+  --accent-text: #b8401a;
   --on-accent: #fff8ec;
   --radius: 3px;
   --radius-pill: 3px;
@@ -52,6 +59,7 @@
   --composer-bg: transparent;
   --composer-border: none;
   --composer-shadow: none;
+  --composer-mt: 0; /* 卡片型主题需与刊头分割线拉开距离 */
   --composer-pad: 26px 0 6px;
   --composer-focus: none;
   --glass: none;
@@ -62,12 +70,13 @@
   --bg: #161310;
   --panel: #1e1a15;
   --text: #ebe4d8;
-  --muted: #857c6f;
+  --muted: #8f8679;
   --border: #302b24;
   --border-strong: #4a4438;
   --accent: #e86030;
   --accent-hover: #f0713d;
   --accent-soft: rgba(232, 96, 48, 0.16);
+  --accent-text: var(--accent);
   --on-accent: #161310;
   --menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
@@ -84,6 +93,7 @@
   --accent: #5e6ad2;
   --accent-hover: #4a55b8;
   --accent-soft: rgba(94, 106, 210, 0.1);
+  --accent-text: #5560c8;
   --on-accent: #ffffff;
   --radius: 10px;
   --radius-pill: 8px;
@@ -97,6 +107,7 @@
   --composer-bg: var(--panel);
   --composer-border: 1px solid var(--border);
   --composer-shadow: none;
+  --composer-mt: 20px;
   --composer-pad: 12px 14px;
   --composer-focus: 0 0 0 3px var(--accent-soft);
   --glass: none;
@@ -113,7 +124,8 @@
   --accent: #7a86e8;
   --accent-hover: #93a0f0;
   --accent-soft: rgba(122, 134, 232, 0.16);
-  --on-accent: #ffffff;
+  --accent-text: #8c97ee;
+  --on-accent: #0b0c10; /* 白字在浅靛蓝上只有 3.3:1 */
   --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
@@ -129,6 +141,7 @@
   --accent: #2b5cff;
   --accent-hover: #1a40c8;
   --accent-soft: rgba(43, 92, 255, 0.12);
+  --accent-text: var(--accent); /* 深色模式下随 --accent 变黄 */
   --on-accent: #0f0e0c;
   --radius: 0;
   --radius-pill: 0;
@@ -142,6 +155,7 @@
   --composer-bg: var(--panel);
   --composer-border: 2px solid var(--border);
   --composer-shadow: 4px 4px 0 var(--border);
+  --composer-mt: 20px;
   --composer-pad: 12px 14px;
   --composer-focus: none;
   --glass: none;
@@ -167,12 +181,13 @@
   --bg: #eff1fb;
   --panel: rgba(255, 255, 255, 0.62);
   --text: #262640;
-  --muted: #6c7099;
+  --muted: #636791;
   --border: rgba(110, 110, 150, 0.18);
   --border-strong: rgba(110, 110, 150, 0.32);
   --accent: #6d5bd0;
   --accent-hover: #5747b8;
   --accent-soft: rgba(109, 91, 208, 0.1);
+  --accent-text: #6352c4;
   --on-accent: #ffffff;
   --radius: 18px;
   --radius-pill: 999px;
@@ -186,6 +201,7 @@
   --composer-bg: var(--panel);
   --composer-border: 1px solid var(--border);
   --composer-shadow: 0 8px 30px rgba(90, 100, 160, 0.12);
+  --composer-mt: 20px;
   --composer-pad: 12px 14px;
   --composer-focus: 0 0 0 3px var(--accent-soft);
   --glass: blur(18px) saturate(1.5);
@@ -206,6 +222,7 @@
   --accent: #a78bfa;
   --accent-hover: #c4b5fd;
   --accent-soft: rgba(167, 139, 250, 0.2);
+  --accent-text: #b49dfb;
   --on-accent: #1e1b4b;
   --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   --composer-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
@@ -222,13 +239,14 @@
   --bg: #fbfbf7;
   --panel: #fbfbf7;
   --text: #111417;
-  --muted: #7d838a;
+  --muted: #6a7077;
   --border: #d8d9d3;
   --border-strong: #b4b5ad;
   --accent: #ff4d00;
-  --accent-hover: #d63f00;
+  --accent-hover: #b33500;
   --accent-soft: rgba(255, 77, 0, 0.08);
-  --on-accent: #ffffff;
+  --accent-text: #c43c00;
+  --on-accent: #111417; /* 信号橙上用黑字（5.6:1），白字只有 3.3:1 */
   --radius: 2px;
   --radius-pill: 2px;
   --radius-img: 0;
@@ -236,7 +254,8 @@
   --card-border: none;
   --card-shadow: none;
   --card-pad: 28px 0;
-  --row-rule: 1px solid var(--border-strong);
+  --row-rule: 1px solid var(--text);
+  --swiss-gutter: 56px; /* 编号栏宽度 */
   --items-gap: 0;
   --composer-bg: transparent;
   --composer-border: none;
@@ -257,6 +276,7 @@
   --accent: #ff6a26;
   --accent-hover: #ff854d;
   --accent-soft: rgba(255, 106, 38, 0.16);
+  --accent-text: var(--accent);
   --on-accent: #101214;
   --menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
@@ -291,6 +311,8 @@ body {
 :root[data-theme='swiss'] {
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
+  --font-aside: var(--font-sans);
+  --aside-style: normal;
 }
 
 :root[data-theme='brutalist'] {
@@ -356,8 +378,8 @@ button {
 .login-sub {
   margin: 6px 0 10px;
   color: var(--muted);
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 15px;
 }
 
@@ -367,7 +389,7 @@ button {
   border-bottom: 1px solid var(--border-strong);
   border-radius: 0;
   background: transparent;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 17px;
   color: var(--text);
   outline: none;
@@ -386,7 +408,7 @@ button {
 .login-error {
   margin: 0;
   min-height: 1.2em;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.04em;
@@ -441,8 +463,8 @@ button {
 }
 
 .stat-size {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 14px;
   color: var(--muted);
 }
@@ -530,11 +552,14 @@ button {
 
 /* ---------- 输入区 ---------- */
 
+/* 输入框独占一行；有效期与发送按钮在下方工具行（有效期靠左、发送靠右），
+   隐藏的发送按钮不再挤占输入框宽度 */
 .composer {
   display: flex;
-  gap: 18px;
-  align-items: flex-end;
-  margin-top: var(--composer-mt, 0);
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin-top: var(--composer-mt);
   padding: var(--composer-pad);
   background: var(--composer-bg);
   border: var(--composer-border);
@@ -550,8 +575,11 @@ button {
   box-shadow: var(--composer-focus);
 }
 
+/* 默认一行，随内容自动增高（见 app.js fitInput），超出后内部滚动 */
 #note-input {
-  flex: 1;
+  flex: 1 1 100%;
+  max-height: 40vh;
+  overflow-y: auto;
   border: none;
   outline: none;
   resize: none;
@@ -564,7 +592,7 @@ button {
 }
 
 #note-input::placeholder {
-  font-style: italic;
+  font-style: var(--aside-style);
   color: var(--muted);
 }
 
@@ -573,6 +601,7 @@ button {
    mousedown 会先让 textarea 失焦、输入区失去 :focus-within；若按钮此时被
    pointer-events: none 藏起来，随后的 click 就命中不到按钮，笔记存不上 */
 #btn-send {
+  margin-left: auto;
   opacity: 0;
   pointer-events: none;
   transform: translateY(2px);
@@ -593,7 +622,7 @@ button {
   border-bottom: 1px solid transparent;
   border-radius: 0;
   padding: 2px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 13px;
   letter-spacing: 0.1em;
@@ -668,9 +697,9 @@ button {
   background: none;
   border: none;
   padding: 6px 2px 0;
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-style: italic;
+  color: var(--accent-text);
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 14px;
 }
 
@@ -698,7 +727,7 @@ button {
 
 .ext-badge {
   flex-shrink: 0;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -712,11 +741,13 @@ button {
   word-break: break-all;
 }
 
+/* 元信息过长时让操作按钮整体换到下一行，而不是被挤成一字一行 */
 .card-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -729,7 +760,10 @@ button {
 
 .actions {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  margin-left: auto;
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -754,11 +788,12 @@ button {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 
 .act:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .act.danger:hover {
@@ -775,8 +810,8 @@ button {
 
 .empty p {
   margin: 4px 0;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 16px;
 }
 
@@ -808,8 +843,8 @@ button {
 .drop-hint {
   background: var(--text);
   color: var(--bg);
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 17px;
   padding: 12px 28px;
   border-radius: var(--radius-pill);
@@ -880,10 +915,14 @@ button {
     font-size: 34px;
   }
 
+  /* 统计靠左，「主题 / 退出」成组靠右，避免「主题」悬在中间 */
   .header-right {
     width: 100%;
-    justify-content: space-between;
     gap: 14px;
+  }
+
+  .theme-menu {
+    margin-left: auto;
   }
 
   .login-title {
@@ -928,20 +967,9 @@ button {
   border-radius: 8px;
   padding: 5px 10px;
 }
-:root[data-theme='midnight'] .stat-size {
-  font-family: var(--font-sans);
-  font-style: normal;
-}
 :root[data-theme='midnight'] .note-text {
   font-size: 15px;
   line-height: 1.75;
-}
-:root[data-theme='midnight'] #note-input::placeholder {
-  font-style: normal;
-}
-:root[data-theme='midnight'] .empty p {
-  font-family: var(--font-sans);
-  font-style: normal;
 }
 :root[data-theme='midnight'] #toast {
   background: var(--panel);
@@ -1000,10 +1028,6 @@ button {
 }
 :root[data-theme='brutalist'] .login-card input {
   border-bottom-width: 2px;
-  font-family: var(--font-sans);
-}
-:root[data-theme='brutalist'] #note-input::placeholder {
-  font-style: normal;
 }
 :root[data-theme='brutalist'] .img-wrap img {
   border: 2px solid var(--border);
@@ -1022,13 +1046,7 @@ button {
   color: #0f0e0c;
   border: 2px solid var(--border);
   box-shadow: 4px 4px 0 var(--border);
-  font-family: var(--font-sans);
-  font-style: normal;
   font-weight: 800;
-}
-:root[data-theme='brutalist'] .empty p {
-  font-family: var(--font-sans);
-  font-style: normal;
 }
 
 /* —— 极光玻璃：漂浮光斑 + 毛玻璃 —— */
@@ -1115,26 +1133,13 @@ button {
   border-radius: 10px;
   padding: 5px 10px;
 }
-:root[data-theme='aurora'] #note-input::placeholder {
-  font-style: normal;
-}
 :root[data-theme='aurora'] .note-text {
   font-size: 15px;
   line-height: 1.75;
 }
-:root[data-theme='aurora'] .stat-size {
-  font-family: var(--font-sans);
-  font-style: normal;
-}
-:root[data-theme='aurora'] .empty p {
-  font-family: var(--font-sans);
-  font-style: normal;
-}
 :root[data-theme='aurora'] .drop-hint {
   background: var(--accent);
   color: var(--on-accent);
-  font-style: normal;
-  font-family: var(--font-sans);
   font-weight: 600;
 }
 :root[data-theme='aurora'] #toast {
@@ -1145,12 +1150,16 @@ button {
   -webkit-backdrop-filter: var(--glass);
 }
 
-/* —— 瑞士海报：全大写刊头 + 信号橙 + 粗分割线 —— */
+/* —— 瑞士海报：全大写巨型刊头 + 信号橙 + 黑色分割线 + 编号网格 —— */
 :root[data-theme='swiss'] .brand-name,
 :root[data-theme='swiss'] .login-title {
   font-weight: 800;
   letter-spacing: -0.03em;
   text-transform: uppercase;
+}
+:root[data-theme='swiss'] .brand-name {
+  font-size: 52px;
+  line-height: 0.95;
 }
 :root[data-theme='swiss'] .rule {
   border-top: 2px solid var(--text);
@@ -1169,10 +1178,7 @@ button {
 }
 :root[data-theme='swiss'] .btn-primary:hover {
   background: var(--accent);
-  color: #ffffff;
-}
-:root[data-theme='swiss'] #note-input::placeholder {
-  font-style: normal;
+  color: var(--on-accent);
 }
 :root[data-theme='swiss'] .note-text {
   font-size: 15px;
@@ -1184,19 +1190,55 @@ button {
   font-size: 12px;
   letter-spacing: 0.08em;
 }
-:root[data-theme='swiss'] .login-sub,
-:root[data-theme='swiss'] .empty p,
-:root[data-theme='swiss'] .link-btn {
-  font-family: var(--font-sans);
-  font-style: normal;
-}
 :root[data-theme='swiss'] .link-btn {
   font-weight: 600;
 }
 :root[data-theme='swiss'] #toast {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: 0;
+}
+
+/* 编号网格：左栏放 01、02… 与输入区的「+」，内容统一对齐右栏 */
+:root[data-theme='swiss'] .items {
+  counter-reset: drop-item;
+}
+:root[data-theme='swiss'] .card {
+  display: grid;
+  grid-template-columns: var(--swiss-gutter) minmax(0, 1fr);
+}
+:root[data-theme='swiss'] .card::before,
+:root[data-theme='swiss'] .composer::before {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+:root[data-theme='swiss'] .card::before {
+  counter-increment: drop-item;
+  content: counter(drop-item, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  line-height: 1.7; /* 与 .note-text 首行对齐 */
+  padding-top: 5px;
+}
+:root[data-theme='swiss'] .composer {
+  position: relative;
+  padding-left: var(--swiss-gutter);
+}
+:root[data-theme='swiss'] .composer::before {
+  content: '+';
+  position: absolute;
+  left: 0;
+  top: 26px; /* = --composer-pad 上内边距 */
+  line-height: calc(16.5px * 1.75); /* 与输入框首行等高 */
+}
+@media (max-width: 540px) {
+  :root[data-theme='swiss'] {
+    --swiss-gutter: 40px;
+  }
+  :root[data-theme='swiss'] .brand-name {
+    font-size: 40px;
+  }
 }
 
 /* ---------- 有效期 / 临时分享 ---------- */
@@ -1207,7 +1249,7 @@ button {
   border: none;
   border-bottom: 1px solid transparent;
   border-radius: 0;
-  padding: 2px 0;
+  padding: 2px; /* 左侧与输入框文字对齐 */
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1226,7 +1268,7 @@ button {
 }
 
 .ttl-select.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ttl-select option {
@@ -1237,7 +1279,7 @@ button {
 /* 卡片元信息里的到期 / 分享标记 */
 .expire-tag,
 .share-tag {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* 分享页与分享对话框里的操作按钮始终可见 */
@@ -1268,8 +1310,8 @@ button {
 
 .share-hint {
   margin: 6px 0 14px;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
   font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
@@ -1295,7 +1337,7 @@ button {
 }
 
 .share-opt:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-soft);
 }

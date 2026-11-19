@@ -49,6 +49,11 @@ function bindEvents() {
       sendNote();
     }
   });
+  $('#note-input').addEventListener('input', fitInput);
+  // 纯触屏设备没有 Ctrl/⌘ + Enter，占位提示里去掉快捷键，省出输入区宽度
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    $('#note-input').placeholder = '在这里记下新的 Token 或想法…';
+  }
   const ttlSelect = $('#ttl-select');
   ttlSelect.addEventListener('change', () => {
     ttlSelect.classList.toggle('active', currentTtl() > 0);
@@ -219,8 +224,16 @@ async function sendNote() {
   if (!text) return;
   await createNote(text, () => {
     input.value = '';
+    fitInput();
     input.focus();
   });
+}
+
+// 输入框随内容增高（上限由 CSS max-height 控制）
+function fitInput() {
+  const input = $('#note-input');
+  input.style.height = 'auto';
+  input.style.height = `${input.scrollHeight}px`;
 }
 
 async function createNote(text, onDone) {
