@@ -800,6 +800,13 @@ button {
   color: var(--accent-hover);
 }
 
+/* 删除的二次确认态：触屏没有 hover，必须靠自身样式区分 */
+.act.armed,
+.act.armed:hover {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 /* ---------- 空状态 ---------- */
 
 .empty {

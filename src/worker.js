@@ -4,7 +4,7 @@
  * API（需登录）：
  *   POST   /api/login        { password }         登录，设置会话 Cookie（连续失败自动限流锁定）
  *   POST   /api/logout                            退出登录
- *   GET    /api/me                                登录状态
+ *   GET    /api/me                                登录状态，以及是否已配置密码
  *   GET    /api/items                             全部条目（按时间倒序，含过期时间与分享状态）
  *   POST   /api/notes        { text, ttl? }       新建笔记；ttl（秒）为临时笔记的有效期
  *   GET    /api/note/:id                          笔记全文
@@ -70,7 +70,11 @@ async function handleApi(request, env, url) {
   if (pathname === '/api/login' && method === 'POST') return login(request, env, url);
   if (pathname === '/api/logout' && method === 'POST') return logout(url);
   if (pathname === '/api/me' && method === 'GET') {
-    return json({ required: !!env.DROP_PASSWORD, authed: await isAuthed(request, env) });
+    return json({
+      required: true,
+      configured: !!env.DROP_PASSWORD,
+      authed: await isAuthed(request, env),
+    });
   }
 
   let m = pathname.match(/^\/api\/share\/([\w-]+)(\/file)?$/);
@@ -78,7 +82,8 @@ async function handleApi(request, env, url) {
     return m[2] ? getShareFile(env, m[1], url) : getShare(env, m[1]);
   }
 
-  // 以下接口均需登录
+  // 以下接口均需登录；没配密码时一律拒绝，漏配不能等于公开
+  if (!env.DROP_PASSWORD) return notConfigured();
   if (!(await isAuthed(request, env))) return json({ error: '未登录' }, 401);
 
   if (pathname === '/api/items' && method === 'GET') return listItems(env);
@@ -334,7 +339,7 @@ function shareUrl(url, token) {
 // ---------- 认证 ----------
 
 async function login(request, env, url) {
-  if (!env.DROP_PASSWORD) return json({ ok: true, required: false });
+  if (!env.DROP_PASSWORD) return notConfigured();
 
   // 限流：按客户端 IP 计数，锁定期间直接拒绝
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -355,6 +360,10 @@ async function login(request, env, url) {
   if (rl.fails) await env.DROP.delete(throttleKey(ip)); // 登录成功后清零计数
   const token = await makeToken(env);
   return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token, url, SESSION_MAX_AGE) });
+}
+
+function notConfigured() {
+  return json({ error: '服务端未设置 DROP_PASSWORD，已拒绝访问' }, 503);
 }
 
 // ---------- 登录限流 ----------
@@ -385,7 +394,7 @@ function logout(url) {
 }
 
 async function isAuthed(request, env) {
-  if (!env.DROP_PASSWORD) return true; // 未设置密码则放行（本地开发便利）
+  if (!env.DROP_PASSWORD) return false;
   const cookie = request.headers.get('Cookie') || '';
   const m = cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
   if (!m) return false;

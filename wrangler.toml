@@ -4,7 +4,7 @@
 # 部署步骤：
 #   1. npx wrangler login                      登录 Cloudflare 账号
 #   2. npx wrangler kv namespace create DROP   创建 KV，把输出的 id 填到下面
-#   3. npx wrangler secret put DROP_PASSWORD   设置访问密码
+#   3. npx wrangler secret put DROP_PASSWORD   设置访问密码（必需，未设置时拒绝访问）
 #   4. npx wrangler deploy                     部署上线
 # ============================================================
 

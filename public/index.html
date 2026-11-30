@@ -66,6 +66,9 @@
             <option value="86400">1 天</option>
             <option value="604800">7 天</option>
           </select>
+          <!-- 触屏设备没有拖拽，靠这个按钮选文件 / 拍照 -->
+          <button type="button" id="btn-file" class="btn-ghost">选择文件</button>
+          <input id="file-input" type="file" multiple hidden />
           <button id="btn-send" class="btn-primary">保存</button>
         </section>
 
@@ -73,7 +76,7 @@
         <div id="empty" class="empty" hidden>
           <div class="empty-icon">❦</div>
           <p>这里还是空的</p>
-          <p class="empty-sub">拖拽文件、粘贴截图，或写一条笔记试试</p>
+          <p class="empty-sub">拖拽或选择文件、粘贴截图，或写一条笔记试试</p>
         </div>
       </div>
     </div>

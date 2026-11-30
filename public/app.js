@@ -2,6 +2,14 @@
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 与后端保持一致
 const OVERRIDE_MS = 60 * 1000; // KV 最终一致性窗口：本地变更覆盖服务端列表的时长
+// 自动同步：每次同步都要消耗一次 KV list（有每日配额），而 KV 本身也有约一分钟的延迟，
+// 所以只在页面可见且近期有操作时轮询，人离开后停下，回来的第一个动作立刻补一次
+const SYNC_INTERVAL_MS = 60 * 1000;
+const SYNC_MIN_GAP_MS = 10 * 1000; // 两次自动同步的最小间隔
+const SYNC_IDLE_MS = 5 * 60 * 1000; // 超过这么久没有操作就停止轮询
+// 删除二次确认：误触 / 双击不算确认，超时自动还原
+const CONFIRM_MIN_MS = 400;
+const CONFIRM_MAX_MS = 4000;
 const { formatSize, relTime, untilTime, ttlLabel } = window.dropFmt;
 
 const $ = (sel) => document.querySelector(sel);
@@ -27,8 +35,9 @@ async function boot() {
   bindEvents();
   try {
     const me = await fetch('/api/me').then((r) => r.json());
-    if (me.required && !me.authed) {
+    if (!me.authed) {
       showLogin();
+      if (me.configured === false) $('#login-error').textContent = '服务端未设置 DROP_PASSWORD，已拒绝访问';
     } else {
       showApp();
     }
@@ -43,6 +52,8 @@ function bindEvents() {
   $('#btn-send').addEventListener('click', sendNote);
   bindThemeMenu();
   bindShareDialog();
+  bindFilePicker();
+  bindAutoSync();
   $('#note-input').addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -100,6 +111,66 @@ function bindEvents() {
   setInterval(() => {
     if (!$('#app-view').hidden) render();
   }, 60 * 1000);
+}
+
+function bindFilePicker() {
+  const input = $('#file-input');
+  $('#btn-file').addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const files = [...input.files];
+    input.value = ''; // 清空，否则再次选择同一个文件不会触发 change
+    // 手机上常一次选很多张照片，逐个上传，避免并发占满带宽和内存
+    let ok = 0;
+    for (const file of files) {
+      if ($('#app-view').hidden) break; // 会话失效，已回到登录页
+      if (await uploadFile(file)) ok++;
+    }
+    const failed = files.length - ok;
+    // 中途的失败提示会被后面的文件盖掉，最后汇总一次
+    if (files.length > 1) toast(failed ? `已上传 ${ok} 个，${failed} 个失败` : `已上传 ${ok} 个文件`);
+  });
+}
+
+// ---------- 自动同步 ----------
+
+let lastSync = 0; // 上次发起列表请求的时间
+let lastActive = Date.now(); // 上次用户操作的时间
+
+function bindAutoSync() {
+  // 切回页面、恢复网络、从前进后退缓存恢复：立即同步
+  const onReturn = () => {
+    if (document.visibilityState !== 'visible') return;
+    lastActive = Date.now();
+    autoSync();
+  };
+  document.addEventListener('visibilitychange', onReturn);
+  window.addEventListener('focus', onReturn);
+  window.addEventListener('online', onReturn);
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) onReturn();
+  });
+
+  // 页面一直开着、人离开又回来：第一个动作补一次同步
+  const onActive = () => {
+    const wasIdle = Date.now() - lastActive > SYNC_IDLE_MS;
+    lastActive = Date.now();
+    if (wasIdle) autoSync();
+  };
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    window.addEventListener(type, onActive, { passive: true });
+  }
+
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastActive > SYNC_IDLE_MS) return;
+    autoSync();
+  }, SYNC_INTERVAL_MS);
+}
+
+function autoSync() {
+  if ($('#app-view').hidden) return; // 未登录
+  if (Date.now() - lastSync < SYNC_MIN_GAP_MS) return;
+  loadItems({ background: true });
 }
 
 // 输入区选择的有效期（秒），0 为永久
@@ -189,9 +260,18 @@ async function onLogout() {
 
 // ---------- 条目操作 ----------
 
-async function loadItems() {
+let loadSeq = 0; // 列表请求序号
+let appliedSeq = 0; // 已采用的最新一份列表的序号
+let renderedSig = null; // 当前界面对应的内容签名，null 表示还没渲染过
+
+// background：自动同步。失败不打扰用户；内容没变就不重绘，免得打断正在进行的操作
+async function loadItems({ background = false } = {}) {
+  lastSync = Date.now();
+  const seq = ++loadSeq;
   try {
     const data = await api('/api/items');
+    if (seq < appliedSeq) return; // 更新的列表已经先到了，丢弃这份旧的
+    appliedSeq = seq;
     state.items = new Map();
     for (const item of data.items) {
       if (state.deleted.has(item.id)) continue;
@@ -199,10 +279,15 @@ async function loadItems() {
       state.pending.delete(item.id); // 列表里出现了，说明已同步
     }
     applyShareOverrides();
-    render();
+    if (!background || itemsSignature(mergedItems()) !== renderedSig) render();
   } catch (e) {
-    if (e.message !== 'unauthorized') toast(e.message);
+    if (!background && e.message !== 'unauthorized') toast(e.message);
   }
+}
+
+// 列表里会影响显示的内容；条目本身不可变，变的只有增删和分享状态
+function itemsSignature(list) {
+  return JSON.stringify(list.map((it) => [it.id, it.share?.token, it.share?.expires]));
 }
 
 // 刚分享/撤销的状态在一致性窗口内以本地为准
@@ -261,7 +346,7 @@ async function createNote(text, onDone) {
 async function uploadFile(file) {
   if (file.size > MAX_FILE_SIZE) {
     toast(`「${file.name || '文件'}」超过 20MB 限制`);
-    return;
+    return false;
   }
   const name = file.name || `粘贴的图片.${(file.type.split('/')[1] || 'png').split(';')[0]}`;
   const ttl = currentTtl();
@@ -280,8 +365,10 @@ async function uploadFile(file) {
     render();
     loadItems();
     toast(ttl ? `已上传 ${name}，${ttlLabel(ttl)}后自动删除` : `已上传 ${name}`);
+    return true;
   } catch (e) {
     if (e.message !== 'unauthorized') toast(e.message);
+    return false;
   }
 }
 
@@ -298,7 +385,7 @@ async function removeItem(id) {
     if (e.message !== 'unauthorized') toast(e.message);
     loadItems();
   }
-  setTimeout(() => state.deleted.delete(id), OVERRIDE_MS);
+  // 不设过期：id 不会复用，而 KV 的旧列表可能超过一分钟才更新，过早放行会让已删条目被自动同步带回来
 }
 
 async function copyNote(item) {
@@ -427,6 +514,7 @@ function render() {
   const wrap = $('#items');
   wrap.innerHTML = '';
   const list = mergedItems();
+  renderedSig = itemsSignature(list);
   $('#empty').hidden = list.length > 0;
   let total = 0;
   for (const item of list) {
@@ -542,11 +630,37 @@ function buildMeta(item) {
   } else {
     actions.appendChild(actionBtn('分享', '', () => openShareDialog(item)));
   }
-  actions.appendChild(actionBtn('删除', 'danger', () => removeItem(item.id)));
+  actions.appendChild(deleteBtn(item));
 
   meta.appendChild(left);
   meta.appendChild(actions);
   return meta;
+}
+
+// 删除不可恢复，需要点两次：第一次变成「确认删除」，限时内再点一次才真的删
+function deleteBtn(item) {
+  let armedAt = 0;
+  let timer;
+  const btn = actionBtn('删除', 'danger', () => {
+    if (!armedAt) {
+      armedAt = Date.now();
+      btn.textContent = '确认删除';
+      btn.classList.add('armed');
+      timer = setTimeout(disarm, CONFIRM_MAX_MS);
+      return;
+    }
+    if (Date.now() - armedAt < CONFIRM_MIN_MS) return;
+    clearTimeout(timer);
+    removeItem(item.id);
+  });
+  function disarm() {
+    clearTimeout(timer);
+    armedAt = 0;
+    btn.textContent = '删除';
+    btn.classList.remove('armed');
+  }
+  btn.addEventListener('blur', disarm);
+  return btn;
 }
 
 function actionBtn(label, cls, fn) {
