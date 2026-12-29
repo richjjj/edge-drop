@@ -30,9 +30,9 @@
         <h1 class="login-title">Drop<span class="dot">.</span></h1>
         <hr class="rule" />
         <p class="login-sub">输入访问密码以继续</p>
-        <input id="login-password" type="password" placeholder="密码" autocomplete="current-password" />
+        <input id="login-password" type="password" placeholder="密码" autocomplete="current-password" aria-label="访问密码" />
         <button type="submit" class="btn-primary">进入 →</button>
-        <p id="login-error" class="login-error"></p>
+        <p id="login-error" class="login-error" role="alert"></p>
       </form>
     </div>
 
@@ -68,6 +68,7 @@
             id="note-input"
             rows="1"
             placeholder="在这里记下新的 Token 或想法…（Ctrl/⌘ + Enter 发送）"
+            aria-label="新建笔记"
           ></textarea>
           <!-- 有效期：对接下来写的笔记、拖入/粘贴的文件都生效 -->
           <label class="ttl-field" title="有效期：到期后自动删除">
@@ -110,7 +111,7 @@
     </div>
 
     <!-- 临时分享对话框 -->
-    <dialog id="share-dialog" class="share-dialog">
+    <dialog id="share-dialog" class="share-dialog" aria-label="临时分享">
       <div class="share-pick">
         <p class="menu-label">临时分享 SHARE</p>
         <p class="share-hint">拿到链接的任何人都能访问，到期自动失效。</p>
@@ -127,7 +128,7 @@
       </div>
       <div class="share-result" hidden>
         <p class="menu-label">链接已生成 LINK</p>
-        <input id="share-link" readonly />
+        <input id="share-link" readonly aria-label="分享链接" />
         <p id="share-expire" class="share-hint"></p>
         <div class="share-actions">
           <button type="button" id="btn-copy-link" class="btn-primary">复制链接</button>
