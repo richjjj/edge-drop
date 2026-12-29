@@ -70,17 +70,20 @@
             placeholder="在这里记下新的 Token 或想法…（Ctrl/⌘ + Enter 发送）"
           ></textarea>
           <!-- 有效期：对接下来写的笔记、拖入/粘贴的文件都生效 -->
-          <select id="ttl-select" class="ttl-select" title="有效期：到期后自动删除" aria-label="有效期">
-            <option value="0">永久</option>
-            <option value="600">10 分钟</option>
-            <option value="3600">1 小时</option>
-            <option value="86400">1 天</option>
-            <option value="604800">7 天</option>
-          </select>
+          <label class="ttl-field" title="有效期：到期后自动删除">
+            <span class="ttl-label">有效期</span>
+            <select id="ttl-select" class="ttl-select" aria-label="有效期">
+              <option value="0">永久</option>
+              <option value="600">10 分钟</option>
+              <option value="3600">1 小时</option>
+              <option value="86400">1 天</option>
+              <option value="604800">7 天</option>
+            </select>
+          </label>
           <!-- 触屏设备没有拖拽，靠这个按钮选文件 / 拍照 -->
           <button type="button" id="btn-file" class="btn-ghost">选择文件</button>
           <input id="file-input" type="file" multiple hidden />
-          <button id="btn-send" class="btn-primary">保存</button>
+          <button id="btn-send" class="btn-primary" disabled>保存</button>
         </section>
 
         <main id="items" class="items"></main>
