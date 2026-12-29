@@ -1052,7 +1052,9 @@ function createCardEntry(item) {
     expireTagEl: null,
     shareWrapEl: null,
     shareTagEl: null,
-    shareSlotEl: null,
+    actionsEl: null,
+    shareBtns: [],
+    deleteBtn: null,
     cleanup: () => {},
   };
 
@@ -1090,15 +1092,19 @@ function patchShareSubtree(entry, share) {
     entry.shareTagEl = tag;
   }
 
-  entry.shareSlotEl.textContent = '';
-  if (share) {
-    entry.shareSlotEl.append(
-      actionBtn('复制链接', '', () => copyText(shareLink(entry.item), '链接已复制')),
-      actionBtn('撤销分享', 'danger', () => revokeShare(entry.item)),
-    );
-  } else {
-    entry.shareSlotEl.append(actionBtn('分享', '', () => openShareDialog(entry.item)));
+  for (const btn of entry.shareBtns) {
+    btn.remove();
   }
+  const nextBtns = share
+    ? [
+        actionBtn('复制链接', '', () => copyText(shareLink(entry.item), '链接已复制')),
+        actionBtn('撤销分享', 'danger', () => revokeShare(entry.item)),
+      ]
+    : [actionBtn('分享', '', () => openShareDialog(entry.item))];
+  for (const btn of nextBtns) {
+    entry.actionsEl.insertBefore(btn, entry.deleteBtn);
+  }
+  entry.shareBtns = nextBtns;
 }
 
 function buildNoteBody(entry, body) {
@@ -1174,6 +1180,7 @@ function buildMeta(entry) {
   left.appendChild(shareWrap);
 
   const actions = el('span', 'actions');
+  entry.actionsEl = actions;
 
   if (item.kind === 'note') {
     const copyBtn = actionBtn('复制', '', () => copyNote(entry, copyBtn));
@@ -1192,14 +1199,11 @@ function buildMeta(entry) {
     actions.appendChild(dl);
   }
 
-  const shareSlot = el('span', 'share-actions-slot');
-  entry.shareSlotEl = shareSlot;
-  actions.appendChild(shareSlot);
-  patchShareSubtree(entry, item.share);
-
   const del = deleteBtn(entry);
   entry.cleanup = del.cleanup;
+  entry.deleteBtn = del.btn;
   actions.appendChild(del.btn);
+  patchShareSubtree(entry, item.share);
 
   meta.appendChild(left);
   meta.appendChild(actions);

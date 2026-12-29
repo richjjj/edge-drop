@@ -808,10 +808,6 @@ button {
   pointer-events: none;
 }
 
-.share-actions-slot {
-  display: contents;
-}
-
 .act.danger:hover {
   color: var(--accent-hover);
 }
