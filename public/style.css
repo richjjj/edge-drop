@@ -708,6 +708,12 @@ button {
   text-underline-offset: 3px;
 }
 
+.link-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+
 .img-wrap {
   display: block;
 }
@@ -796,6 +802,16 @@ button {
   color: var(--accent-text);
 }
 
+.act:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.share-actions-slot {
+  display: contents;
+}
+
 .act.danger:hover {
   color: var(--accent-hover);
 }
@@ -808,6 +824,135 @@ button {
 }
 
 /* ---------- 空状态 ---------- */
+
+/* ---------- 启动状态与列表加载 ---------- */
+
+.boot-status {
+  margin-bottom: 0;
+}
+
+.feed-status {
+  padding: 36px 2px;
+}
+
+.feed-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--card-pad);
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius);
+  background: var(--border);
+  animation: feed-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-wide {
+  width: 78%;
+}
+
+.skeleton-mid {
+  width: 54%;
+}
+
+.skeleton-short {
+  width: 32%;
+  height: 10px;
+  opacity: 0.7;
+}
+
+.feed-status-text {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-aside);
+  font-style: var(--aside-style);
+  font-size: 14px;
+  text-align: center;
+}
+
+.feed-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 16px;
+}
+
+@keyframes feed-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- 内联上传卡片 ---------- */
+
+.upload-row {
+  align-items: flex-start;
+}
+
+.upload-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.upload-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.upload-pct {
+  flex-shrink: 0;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.upload-progress {
+  margin-top: 8px;
+  height: 4px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.upload-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.14s ease-out;
+}
+
+.upload-card.upload-failed .upload-progress-bar {
+  background: var(--border-strong);
+}
+
+.upload-error-text {
+  color: var(--accent-text);
+}
 
 .empty {
   text-align: center;
@@ -902,6 +1047,11 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .skeleton-line {
+    animation: none;
+    opacity: 0.65;
   }
 }
 
@@ -1054,6 +1204,11 @@ button {
   border: 2px solid var(--border);
   box-shadow: 4px 4px 0 var(--border);
   font-weight: 800;
+}
+:root[data-theme='brutalist'] .upload-progress {
+  height: 8px;
+  border: 2px solid var(--border);
+  background: var(--bg);
 }
 
 /* —— 极光玻璃：漂浮光斑 + 毛玻璃 —— */
@@ -1228,6 +1383,13 @@ button {
   line-height: 1.7; /* 与 .note-text 首行对齐 */
   padding-top: 5px;
 }
+:root[data-theme='swiss'] .card.upload-card::before {
+  counter-increment: none;
+  content: '↑';
+}
+:root[data-theme='swiss'] .card.upload-card.upload-failed::before {
+  content: '!';
+}
 :root[data-theme='swiss'] .composer {
   position: relative;
   padding-left: var(--swiss-gutter);
@@ -1347,6 +1509,12 @@ button {
   color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.share-opt:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
 }
 
 #share-link {
