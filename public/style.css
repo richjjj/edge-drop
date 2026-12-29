@@ -596,22 +596,9 @@ button {
   color: var(--muted);
 }
 
-/* 发送按钮：平时隐去，聚焦或有草稿时浮现（所有主题一致）。
-   有草稿时必须保持可点：Safari / iOS 上点按 <button> 不会把焦点转移到按钮，
-   mousedown 会先让 textarea 失焦、输入区失去 :focus-within；若按钮此时被
-   pointer-events: none 藏起来，随后的 click 就命中不到按钮，笔记存不上 */
+/* 发送按钮：始终可见；空草稿时禁用态，有文字时恢复强调态 */
 #btn-send {
   margin-left: auto;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(2px);
-}
-
-.composer:focus-within #btn-send,
-#note-input:not(:placeholder-shown) ~ #btn-send {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
 }
 
 /* ---------- 按钮（基准：文字型） ---------- */
@@ -631,13 +618,14 @@ button {
     background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   color: var(--accent-hover);
   border-bottom-color: var(--accent-hover);
 }
 
 .btn-primary:disabled {
-  opacity: 0.4;
+  color: var(--muted);
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -965,9 +953,13 @@ button {
   font-size: 13px;
   letter-spacing: 0.02em;
 }
-:root[data-theme='midnight'] .btn-primary:hover {
+:root[data-theme='midnight'] .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   color: var(--on-accent);
+}
+:root[data-theme='midnight'] .btn-primary:disabled {
+  color: var(--on-accent);
+  opacity: 0.42;
 }
 :root[data-theme='midnight'] .ext-badge {
   background: var(--accent-soft);
@@ -1016,14 +1008,18 @@ button {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-:root[data-theme='brutalist'] .btn-primary:hover {
+:root[data-theme='brutalist'] .btn-primary:hover:not(:disabled) {
   color: #0f0e0c;
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--border);
 }
-:root[data-theme='brutalist'] .btn-primary:active {
+:root[data-theme='brutalist'] .btn-primary:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--border);
+}
+:root[data-theme='brutalist'] .btn-primary:disabled {
+  color: #0f0e0c;
+  opacity: 0.42;
 }
 :root[data-theme='brutalist'] .ext-badge {
   background: #ffd02f;
@@ -1130,9 +1126,13 @@ button {
   font-size: 13px;
   letter-spacing: 0.02em;
 }
-:root[data-theme='aurora'] .btn-primary:hover {
+:root[data-theme='aurora'] .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   color: var(--on-accent);
+}
+:root[data-theme='aurora'] .btn-primary:disabled {
+  color: var(--on-accent);
+  opacity: 0.42;
 }
 :root[data-theme='aurora'] .ext-badge {
   background: var(--accent-soft);
@@ -1183,9 +1183,13 @@ button {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-:root[data-theme='swiss'] .btn-primary:hover {
+:root[data-theme='swiss'] .btn-primary:hover:not(:disabled) {
   background: var(--accent);
   color: var(--on-accent);
+}
+:root[data-theme='swiss'] .btn-primary:disabled {
+  color: var(--bg);
+  opacity: 0.42;
 }
 :root[data-theme='swiss'] .note-text {
   font-size: 15px;
@@ -1250,28 +1254,95 @@ button {
 
 /* ---------- 有效期 / 临时分享 ---------- */
 
-/* 输入区的有效期下拉：文字型，选了非永久时用强调色提示 */
-.ttl-select {
-  background: none;
-  border: none;
-  border-bottom: 1px solid transparent;
+/* 无边框主题（纸面 / 瑞士）输入区底部发丝线，聚焦时切换强调色 */
+:root[data-theme='paper'] .composer,
+:root[data-theme='swiss'] .composer {
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
-  padding: 2px; /* 左侧与输入框文字对齐 */
+  padding-bottom: 12px;
+}
+
+:root[data-theme='paper'] .composer:focus-within,
+:root[data-theme='swiss'] .composer:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+/* 输入区的有效期下拉：带标签、下划线与下拉箭头，非永久时用强调色提示 */
+.ttl-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 2px;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 
-.ttl-select:hover,
-.ttl-select:focus {
-  outline: none;
+.ttl-field::after {
+  content: '▾';
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.ttl-label {
+  color: inherit;
+  white-space: nowrap;
+}
+
+.ttl-field:hover,
+.ttl-field:focus-within {
   color: var(--text);
-  border-bottom-color: var(--border-strong);
+  border-bottom-color: var(--text);
+}
+
+.ttl-field:hover::after,
+.ttl-field:focus-within::after {
+  color: var(--text);
+}
+
+.ttl-field.active {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+}
+
+.ttl-field.active::after {
+  right: 5px;
+  color: var(--accent-text);
+}
+
+.ttl-select {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 14px 0 0;
+  color: var(--text);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: color 0.15s;
+}
+
+.ttl-select:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .ttl-select.active {
@@ -1384,4 +1455,165 @@ button {
 .share-page .share-hint {
   margin-top: 40px;
   text-align: center;
+}
+
+/* ---------- 触屏与窄屏触控热区（≥ 44×44px） ---------- */
+
+@media (pointer: coarse), (max-width: 540px) {
+  .header-right {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .theme-summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .header-right .btn-ghost {
+    justify-content: flex-end;
+    margin-right: -10px;
+  }
+
+  .theme-panel label {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .composer {
+    gap: 4px 10px;
+  }
+
+  :root[data-theme='paper'] .composer,
+  :root[data-theme='swiss'] .composer {
+    padding-bottom: 6px;
+  }
+
+  .ttl-field {
+    min-height: 44px;
+    padding: 0 4px 0 2px;
+    border-bottom: none;
+  }
+
+  .ttl-field::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 9px;
+    height: 1px;
+    background: var(--border-strong);
+    pointer-events: none;
+    transition: background-color 0.15s;
+  }
+
+  .ttl-field:hover::before,
+  .ttl-field:focus-within::before {
+    background: var(--text);
+  }
+
+  .ttl-field.active {
+    padding: 0 8px;
+  }
+
+  .ttl-field.active::before {
+    left: 8px;
+    right: 8px;
+    background: var(--accent);
+  }
+
+  .ttl-select {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px 0 0;
+  }
+
+  #app-view .btn-primary,
+  .share-dialog .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  :root[data-theme='paper'] #btn-send {
+    padding: 0 10px;
+    justify-content: flex-end;
+    margin-right: -10px;
+  }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-left: -10px;
+  }
+
+  /* 卡片元信息与操作分两行：元信息在上，操作整行在下 */
+  .card-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0 6px;
+    opacity: 1;
+  }
+
+  .act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .actions .act:first-child {
+    justify-content: flex-start;
+    margin-left: -10px;
+  }
+
+  /* 安全操作靠左，危险操作（撤销分享 / 删除）推至最右 */
+  .actions .act.danger {
+    margin-left: auto;
+  }
+
+  .actions .act.danger + .act.danger {
+    margin-left: 0;
+  }
+
+  .actions .act.danger:last-child {
+    justify-content: flex-end;
+    margin-right: -10px;
+  }
+
+  .share-opt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

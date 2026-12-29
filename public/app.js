@@ -61,14 +61,19 @@ function bindEvents() {
     }
   });
   $('#note-input').addEventListener('input', fitInput);
+  syncSendBtn();
   // 纯触屏设备没有 Ctrl/⌘ + Enter，占位提示里去掉快捷键，省出输入区宽度
   if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
     $('#note-input').placeholder = '在这里记下新的 Token 或想法…';
   }
   const ttlSelect = $('#ttl-select');
-  ttlSelect.addEventListener('change', () => {
-    ttlSelect.classList.toggle('active', currentTtl() > 0);
-  });
+  const syncTtlState = () => {
+    const active = currentTtl() > 0;
+    ttlSelect.classList.toggle('active', active);
+    ttlSelect.closest('.ttl-field')?.classList.toggle('active', active);
+  };
+  ttlSelect.addEventListener('change', syncTtlState);
+  syncTtlState();
 
   // 拖拽（pointer-events:none 的遮罩不会干扰 dragleave 计数）
   let dragDepth = 0;
@@ -319,6 +324,12 @@ function fitInput() {
   const input = $('#note-input');
   input.style.height = 'auto';
   input.style.height = `${input.scrollHeight}px`;
+  syncSendBtn();
+}
+
+function syncSendBtn() {
+  const btn = $('#btn-send');
+  if (btn) btn.disabled = !$('#note-input').value.trim();
 }
 
 async function createNote(text, onDone) {
@@ -339,7 +350,7 @@ async function createNote(text, onDone) {
   } catch (e) {
     if (e.message !== 'unauthorized') toast(e.message);
   } finally {
-    btn.disabled = false;
+    syncSendBtn();
   }
 }
 
