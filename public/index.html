@@ -13,6 +13,17 @@
     <!-- 极光主题背景光斑（仅 aurora 主题显示） -->
     <div class="aurora-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 
+    <!-- 启动连接页 -->
+    <div id="boot-view" class="login-wrap">
+      <div class="login-card boot-card" role="status" aria-live="polite">
+        <h1 class="login-title">Drop<span class="dot">.</span></h1>
+        <hr class="rule" />
+        <p id="boot-status" class="login-sub boot-status">正在连接服务器…</p>
+        <p id="boot-error" class="login-error" hidden></p>
+        <button type="button" id="btn-boot-retry" class="btn-primary" hidden>重试</button>
+      </div>
+    </div>
+
     <!-- 登录页 -->
     <div id="login-view" class="login-wrap" hidden>
       <form id="login-form" class="login-card">
@@ -73,6 +84,20 @@
         </section>
 
         <main id="items" class="items"></main>
+        <div id="feed-status" class="feed-status" hidden aria-live="polite">
+          <div id="feed-loading" class="feed-loading" hidden>
+            <div class="skeleton-card">
+              <div class="skeleton-line skeleton-wide"></div>
+              <div class="skeleton-line skeleton-mid"></div>
+              <div class="skeleton-line skeleton-short"></div>
+            </div>
+            <p class="feed-status-text">正在加载内容…</p>
+          </div>
+          <div id="feed-error" class="feed-error" hidden>
+            <p id="feed-error-msg" class="feed-status-text">加载失败</p>
+            <button type="button" id="btn-feed-retry" class="btn-primary">重试</button>
+          </div>
+        </div>
         <div id="empty" class="empty" hidden>
           <div class="empty-icon">❦</div>
           <p>这里还是空的</p>
